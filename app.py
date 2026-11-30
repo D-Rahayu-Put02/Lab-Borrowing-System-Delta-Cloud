@@ -1,98 +1,107 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from flask import Flask, jsonify, request, send_from_directory
 
 app = Flask(__name__)
 
-# In-memory data store untuk usaha Bakso & Mie Ayam
+
+@app.after_request
+def add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return response
+
+
+# Data in-memory (tanpa database)
 users = [
     {
-        "id": "USR-01",
-        "name": "Admin Warung",
-        "role": "Pemilik usaha",
-        "email": "admin@mangkuk.id",
+        "id": "U01",
+        "name": "Admin Lab",
+        "role": "Laboran",
+        "email": "admin@lab.ac.id",
         "password": "password123",
     }
 ]
 
-menu_items = [
-    {"id": "MN-01", "name": "Bakso Urat Komplit", "category": "Bakso", "price": 22000, "available": True},
-    {"id": "MN-02", "name": "Mie Ayam Bakso", "category": "Mie Ayam", "price": 20000, "available": True},
-    {"id": "MN-03", "name": "Bakso Telur Asin", "category": "Bakso", "price": 24000, "available": True},
-    {"id": "MN-04", "name": "Es Teh Manis", "category": "Minuman", "price": 5000, "available": True},
+equipment = [
+    {"id": "E01", "name": "Oscilloscope", "category": "Electronics", "stock": 3, "condition": "good"},
+    {"id": "E02", "name": "Binocular Microscope", "category": "Biology", "stock": 4, "condition": "good"},
+    {"id": "E03", "name": "Digital Multimeter", "category": "Electronics", "stock": 5, "condition": "good"},
+    {"id": "E04", "name": "Analytical Balance", "category": "Chemistry", "stock": 2, "condition": "needs_check"},
 ]
 
-orders = [
+members = [
+    {"id": "M01", "name": "Nadia Kusuma", "nim": "1301220001", "email": "nadia@student.telkomuniversity.ac.id", "phone": "0812000001"},
+    {"id": "M02", "name": "Rafi Pratama", "nim": "1301220002", "email": "rafi@student.telkomuniversity.ac.id", "phone": "0812000002"},
+    {"id": "M03", "name": "Bima Sakti", "nim": "1301220003", "email": "bima@student.telkomuniversity.ac.id", "phone": "0812000003"},
+]
+
+loans = [
     {
-        "id": "PS-0048",
-        "customer": "Meja 05",
-        "menu_id": "MN-01",
-        "menu_name": "Bakso Urat Komplit",
-        "qty": 2,
-        "total": 44000,
-        "status": "Dimasak",
-        "paid": False,
-        "payment_method": "Cash",
-        "time": "12:15",
-    },
-    {
-        "id": "PS-0047",
-        "customer": "Ibu Sari",
-        "menu_id": "MN-02",
-        "menu_name": "Mie Ayam Bakso",
-        "qty": 1,
-        "total": 20000,
-        "status": "Siap disajikan",
-        "paid": True,
-        "payment_method": "QRIS",
-        "time": "12:08",
-    },
-    {
-        "id": "PS-0046",
-        "customer": "Meja 02",
-        "menu_id": "MN-03",
-        "menu_name": "Bakso Telur Asin",
-        "qty": 2,
-        "total": 48000,
-        "status": "Dimasak",
-        "paid": False,
-        "payment_method": "Cash",
-        "time": "12:02",
-    },
-    {
-        "id": "PS-0045",
-        "customer": "Pak Andi",
-        "menu_id": "MN-02",
-        "menu_name": "Mie Ayam Bakso",
-        "qty": 2,
-        "total": 40000,
-        "status": "Siap disajikan",
-        "paid": True,
-        "payment_method": "Transfer",
-        "time": "11:50",
+        "id": "L01",
+        "member_id": "M01",
+        "equipment_id": "E01",
+        "quantity": 1,
+        "loan_date": "2026-11-10",
+        "due_date": "2026-11-17",
+        "return_date": None,
+        "status": "Overdue",
     },
 ]
 
 
-@app.route("/")
-def index():
+def _next_id(prefix, items):
+    return f"{prefix}{len(items) + 1:02d}"
+
+
+def _enrich_loan(loan):
+    member = next((m for m in members if m["id"] == loan["member_id"]), None)
+    eq = next((e for e in equipment if e["id"] == loan["equipment_id"]), None)
+    today_str = datetime.now().strftime("%Y-%m-%d")
+
+    if loan["return_date"] is not None:
+        status = "Returned"
+    elif loan["due_date"] < today_str:
+        status = "Overdue"
+    else:
+        status = "Active"
+
+    return {
+        **loan,
+        "status": status,
+        "member_name": member["name"] if member else "-",
+        "member_nim": member["nim"] if member else "-",
+        "equipment_name": eq["name"] if eq else "-",
+        "category": eq["category"] if eq else "General",
+    }
+
+
+@app.route("/", methods=["GET"])
+def serve_index():
     return send_from_directory(".", "index.html")
 
 
+@app.route("/<path:filename>", methods=["OPTIONS"])
+def options_handler(filename):
+    return ("", 204)
+
+
+# --- AUTH ---
 @app.route("/auth/login", methods=["POST"])
 def login():
-    data = request.get_json(silent=True) or {}
-    email = (data.get("email") or "").strip().lower()
-    password = data.get("password") or ""
+    body = request.get_json(silent=True) or {}
+    email = (body.get("email") or "").strip().lower()
+    password = body.get("password") or ""
 
     user = next(
         (u for u in users if u["email"].lower() == email and u["password"] == password),
         None,
     )
     if not user:
-        return jsonify({"error": "Email atau password salah."}), 401
+        return jsonify({"error": "Invalid email or password"}), 401
 
     return jsonify({
-        "message": "Login berhasil",
+        "message": "Login success",
         "user": {
             "id": user["id"],
             "name": user["name"],
@@ -104,154 +113,292 @@ def login():
 
 @app.route("/auth/register", methods=["POST"])
 def register():
-    data = request.get_json(silent=True) or {}
-    name = (data.get("name") or "").strip()
-    email = (data.get("email") or "").strip().lower()
-    password = data.get("password") or ""
+    body = request.get_json(silent=True) or {}
+    name = (body.get("name") or "").strip()
+    email = (body.get("email") or "").strip().lower()
+    password = body.get("password") or ""
+    role = (body.get("role") or "Lab Assistant").strip()
 
     if not name or not email or not password:
-        return jsonify({"error": "Nama, email, dan password wajib diisi."}), 400
+        return jsonify({"error": "Name, email, and password are required"}), 400
 
     if any(u["email"].lower() == email for u in users):
-        return jsonify({"error": "Email sudah terdaftar."}), 409
+        return jsonify({"error": "Email already registered"}), 409
 
     new_user = {
-        "id": f"USR-{len(users) + 1:02d}",
+        "id": _next_id("U", users),
         "name": name,
-        "role": "Kasir",
+        "role": role,
         "email": email,
         "password": password,
     }
     users.append(new_user)
-    return jsonify({"message": "Registrasi berhasil", "user": new_user}), 201
+    return jsonify({
+        "message": "Registration success",
+        "user": {
+            "id": new_user["id"],
+            "name": new_user["name"],
+            "role": new_user["role"],
+            "email": new_user["email"],
+        },
+    }), 201
 
 
-@app.route("/menu", methods=["GET"])
-def get_menu():
+# --- EQUIPMENT ---
+@app.route("/equipment", methods=["GET"])
+def list_equipment():
     q = (request.args.get("q") or "").strip().lower()
-    only_available = request.args.get("available_only") == "true"
+    available_only = request.args.get("available_only") == "true"
 
-    result = menu_items
+    data = equipment
     if q:
-        result = [
-            m for m in result
-            if q in m["name"].lower() or q in m["category"].lower()
+        data = [
+            e for e in data
+            if q in e["name"].lower() or q in e["category"].lower() or q in e["id"].lower()
         ]
-    if only_available:
-        result = [m for m in result if m["available"]]
-    return jsonify(result)
+    if available_only:
+        data = [e for e in data if e["stock"] > 0]
+    return jsonify(data)
 
 
-@app.route("/menu", methods=["POST"])
-def add_menu():
-    data = request.get_json(silent=True) or {}
-    name = (data.get("name") or "").strip()
-    category = (data.get("category") or "Bakso").strip()
-    price = int(data.get("price") or 0)
+@app.route("/equipment/<eq_id>", methods=["GET"])
+def get_equipment(eq_id):
+    eq = next((e for e in equipment if e["id"] == eq_id), None)
+    if not eq:
+        return jsonify({"error": "Equipment not found"}), 404
+    return jsonify(eq)
 
-    if not name or price <= 0:
-        return jsonify({"error": "Nama menu dan harga (> 0) wajib diisi."}), 400
+
+@app.route("/equipment", methods=["POST"])
+def create_equipment():
+    body = request.get_json(silent=True) or {}
+    name = (body.get("name") or "").strip()
+    category = (body.get("category") or "General").strip()
+    stock = int(body.get("stock") or 0)
+    condition = (body.get("condition") or "good").strip()
+
+    if not name or stock < 0:
+        return jsonify({"error": "Name and non-negative stock are required"}), 400
 
     item = {
-        "id": f"MN-{len(menu_items) + 1:02d}",
+        "id": _next_id("E", equipment),
         "name": name,
         "category": category,
-        "price": price,
-        "available": True,
+        "stock": stock,
+        "condition": condition,
     }
-    menu_items.append(item)
+    equipment.append(item)
     return jsonify(item), 201
 
 
-@app.route("/menu/<menu_id>/toggle", methods=["PUT"])
-def toggle_menu_availability(menu_id):
-    item = next((m for m in menu_items if m["id"] == menu_id), None)
-    if not item:
-        return jsonify({"error": "Menu tidak ditemukan."}), 404
-    item["available"] = not item["available"]
-    return jsonify(item)
+@app.route("/equipment/<eq_id>", methods=["PUT"])
+def update_equipment(eq_id):
+    eq = next((e for e in equipment if e["id"] == eq_id), None)
+    if not eq:
+        return jsonify({"error": "Equipment not found"}), 404
+
+    body = request.get_json(silent=True) or {}
+    for field in ("name", "category", "condition"):
+        if field in body and str(body[field]).strip():
+            eq[field] = str(body[field]).strip()
+    if "stock" in body and int(body["stock"]) >= 0:
+        eq["stock"] = int(body["stock"])
+    return jsonify(eq)
 
 
-@app.route("/menu/<menu_id>", methods=["DELETE"])
-def delete_menu(menu_id):
-    global menu_items
-    before = len(menu_items)
-    menu_items = [m for m in menu_items if m["id"] != menu_id]
-    if len(menu_items) == before:
-        return jsonify({"error": "Menu tidak ditemukan."}), 404
-    return jsonify({"message": "Menu berhasil dihapus."})
+@app.route("/equipment/<eq_id>", methods=["DELETE"])
+def delete_equipment(eq_id):
+    global equipment
+    before = len(equipment)
+    equipment = [e for e in equipment if e["id"] != eq_id]
+    if len(equipment) == before:
+        return jsonify({"error": "Equipment not found"}), 404
+    return jsonify({"message": "Equipment deleted"})
 
 
-@app.route("/orders", methods=["GET"])
-def get_orders():
-    unpaid_only = request.args.get("unpaid_only") == "true"
+# --- MEMBERS ---
+@app.route("/members", methods=["GET"])
+def list_members():
     q = (request.args.get("q") or "").strip().lower()
-
-    result = orders
-    if unpaid_only:
-        result = [o for o in result if not o["paid"]]
+    data = members
     if q:
-        result = [
-            o for o in result
-            if q in o["id"].lower() or q in o["customer"].lower() or q in o["menu_name"].lower()
+        data = [
+            m for m in data
+            if q in m["name"].lower() or q in m["nim"].lower() or q in m["email"].lower()
         ]
-    return jsonify(result)
+    return jsonify(data)
 
 
-@app.route("/orders", methods=["POST"])
-def create_order():
-    data = request.get_json(silent=True) or {}
-    customer = (data.get("customer") or "").strip()
-    menu_id = (data.get("menu_id") or "").strip()
-    qty = int(data.get("qty") or 1)
-    payment_method = (data.get("payment_method") or "Cash").strip()
+@app.route("/members/<member_id>", methods=["GET"])
+def get_member(member_id):
+    m = next((item for item in members if item["id"] == member_id), None)
+    if not m:
+        return jsonify({"error": "Member not found"}), 404
+    return jsonify(m)
 
-    if not customer or qty <= 0:
-        return jsonify({"error": "Nama/meja pelanggan dan jumlah (> 0) wajib diisi."}), 400
 
-    item = next((m for m in menu_items if m["id"] == menu_id), None)
-    if not item:
-        return jsonify({"error": "Menu tidak ditemukan."}), 404
-    if not item["available"]:
-        return jsonify({"error": "Menu sedang habis / tidak tersedia."}), 400
+@app.route("/members", methods=["POST"])
+def create_member():
+    body = request.get_json(silent=True) or {}
+    name = (body.get("name") or "").strip()
+    nim = (body.get("nim") or "").strip()
+    email = (body.get("email") or "").strip()
+    phone = (body.get("phone") or "").strip()
 
-    order = {
-        "id": f"PS-{45 + len(orders):04d}",
-        "customer": customer,
-        "menu_id": item["id"],
-        "menu_name": item["name"],
-        "qty": qty,
-        "total": item["price"] * qty,
-        "status": "Dimasak",
-        "paid": False,
-        "payment_method": payment_method,
-        "time": datetime.now().strftime("%H:%M"),
+    if not name or not nim or not email:
+        return jsonify({"error": "Name, NIM, and email are required"}), 400
+
+    item = {
+        "id": _next_id("M", members),
+        "name": name,
+        "nim": nim,
+        "email": email,
+        "phone": phone,
     }
-    orders.append(order)
-    return jsonify(order), 201
+    members.append(item)
+    return jsonify(item), 201
 
 
-@app.route("/orders/<order_id>/status", methods=["PUT"])
-def update_order_status(order_id):
-    order = next((o for o in orders if o["id"] == order_id), None)
-    if not order:
-        return jsonify({"error": "Pesanan tidak ditemukan."}), 404
-    order["status"] = "Siap disajikan" if order["status"] == "Dimasak" else "Dimasak"
-    return jsonify(order)
+@app.route("/members/<member_id>", methods=["PUT"])
+def update_member(member_id):
+    m = next((item for item in members if item["id"] == member_id), None)
+    if not m:
+        return jsonify({"error": "Member not found"}), 404
+
+    body = request.get_json(silent=True) or {}
+    for field in ("name", "nim", "email", "phone"):
+        if field in body and str(body[field]).strip():
+            m[field] = str(body[field]).strip()
+    return jsonify(m)
 
 
-@app.route("/orders/<order_id>/pay", methods=["PUT"])
-def pay_order(order_id):
-    data = request.get_json(silent=True) or {}
-    order = next((o for o in orders if o["id"] == order_id), None)
-    if not order:
-        return jsonify({"error": "Pesanan tidak ditemukan."}), 404
+@app.route("/members/<member_id>", methods=["DELETE"])
+def delete_member(member_id):
+    global members
+    before = len(members)
+    members = [m for m in members if m["id"] != member_id]
+    if len(members) == before:
+        return jsonify({"error": "Member not found"}), 404
+    return jsonify({"message": "Member deleted"})
 
-    if data.get("payment_method"):
-        order["payment_method"] = data["payment_method"]
-    order["paid"] = True
-    return jsonify(order)
+
+@app.route("/members/<member_id>/history", methods=["GET"])
+def member_loan_history(member_id):
+    m = next((item for item in members if item["id"] == member_id), None)
+    if not m:
+        return jsonify({"error": "Member not found"}), 404
+    history = [_enrich_loan(ln) for ln in loans if ln["member_id"] == member_id]
+    return jsonify({"member": m, "history": history})
+
+
+# --- LOANS & REPORTS ---
+@app.route("/loans", methods=["GET"])
+def list_loans():
+    q = (request.args.get("q") or "").strip().lower()
+    status_filter = (request.args.get("status") or "").strip().lower()
+    data = [_enrich_loan(ln) for ln in loans]
+
+    if status_filter:
+        data = [ln for ln in data if ln["status"].lower() == status_filter]
+    if q:
+        data = [
+            ln for ln in data
+            if q in ln["id"].lower()
+            or q in ln["member_name"].lower()
+            or q in ln["equipment_name"].lower()
+            or q in ln["status"].lower()
+        ]
+    return jsonify(data)
+
+
+@app.route("/loans/<loan_id>", methods=["GET"])
+def get_loan(loan_id):
+    ln = next((item for item in loans if item["id"] == loan_id), None)
+    if not ln:
+        return jsonify({"error": "Loan not found"}), 404
+    return jsonify(_enrich_loan(ln))
+
+
+@app.route("/loans", methods=["POST"])
+def create_loan():
+    body = request.get_json(silent=True) or {}
+    member_id = (body.get("member_id") or "").strip()
+    equipment_id = (body.get("equipment_id") or "").strip()
+    quantity = int(body.get("quantity") or 1)
+    days = int(body.get("loan_days") or 7)
+
+    member = next((m for m in members if m["id"] == member_id), None)
+    if not member:
+        return jsonify({"error": "Member not registered"}), 404
+
+    eq = next((e for e in equipment if e["id"] == equipment_id), None)
+    if not eq:
+        return jsonify({"error": "Equipment not found"}), 404
+
+    if quantity <= 0 or eq["stock"] < quantity:
+        return jsonify({"error": "Insufficient equipment stock"}), 400
+
+    eq["stock"] -= quantity
+    now = datetime.now()
+    loan = {
+        "id": _next_id("L", loans),
+        "member_id": member["id"],
+        "equipment_id": eq["id"],
+        "quantity": quantity,
+        "loan_date": now.strftime("%Y-%m-%d"),
+        "due_date": (now + timedelta(days=days)).strftime("%Y-%m-%d"),
+        "return_date": None,
+        "status": "Active",
+    }
+    loans.append(loan)
+    return jsonify(_enrich_loan(loan)), 201
+
+
+@app.route("/loans/<loan_id>", methods=["PUT"])
+def update_loan(loan_id):
+    ln = next((item for item in loans if item["id"] == loan_id), None)
+    if not ln:
+        return jsonify({"error": "Loan not found"}), 404
+
+    body = request.get_json(silent=True) or {}
+    if "due_date" in body and str(body["due_date"]).strip():
+        ln["due_date"] = str(body["due_date"]).strip()
+    if "status" in body and str(body["status"]).strip():
+        ln["status"] = str(body["status"]).strip()
+    return jsonify(_enrich_loan(ln))
+
+
+@app.route("/loans/<loan_id>/return", methods=["PUT"])
+def return_equipment(loan_id):
+    ln = next((item for item in loans if item["id"] == loan_id), None)
+    if not ln:
+        return jsonify({"error": "Loan not found"}), 404
+
+    if ln["return_date"] is None:
+        ln["return_date"] = datetime.now().strftime("%Y-%m-%d")
+        ln["status"] = "Returned"
+        eq = next((e for e in equipment if e["id"] == ln["equipment_id"]), None)
+        if eq:
+            eq["stock"] += ln["quantity"]
+
+    return jsonify(_enrich_loan(ln))
+
+
+@app.route("/loans/<loan_id>", methods=["DELETE"])
+def delete_loan(loan_id):
+    global loans
+    before = len(loans)
+    loans = [item for item in loans if item["id"] != loan_id]
+    if len(loans) == before:
+        return jsonify({"error": "Loan not found"}), 404
+    return jsonify({"message": "Loan deleted"})
+
+
+@app.route("/reports/overdue", methods=["GET"])
+def overdue_report():
+    overdue_items = [ln for ln in (_enrich_loan(item) for item in loans) if ln["status"] == "Overdue"]
+    return jsonify(overdue_items)
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=True)

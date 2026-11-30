@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MANGKUK — Bakso &amp; Mie Ayam</title>
+  <title>DeltaCloud — Lab Borrowing System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -24,7 +24,7 @@
       --badge-amber-bg: #FEF3C7;
       --badge-amber-text: #B45309;
       --badge-red-bg: #FEE2E2;
-      --badge-red-text: #B91C1C;
+      --badge-red-text: #DC2626;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -37,15 +37,13 @@
     .mono { font-family: 'JetBrains Mono', monospace; }
     .hidden { display: none !important; }
 
-    /* Auth View */
+    /* Auth Screen */
     .auth-wrapper {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 32px;
       padding: 24px;
-      flex-wrap: wrap;
     }
     .auth-card {
       background: var(--bg-surface);
@@ -53,46 +51,59 @@
       border-radius: 16px;
       padding: 32px;
       width: 100%;
-      max-width: 380px;
-      box-shadow: 0 10px 28px rgba(24, 34, 47, 0.05);
+      max-width: 390px;
+      box-shadow: 0 10px 28px rgba(24, 34, 47, 0.06);
     }
-    .auth-card h2 { text-align: center; margin-bottom: 20px; font-size: 1.35rem; font-weight: 700; }
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #EA580C;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .auth-card h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
     .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--text-muted); }
-    input, select {
-      width: 100%;
-      padding: 10px 14px;
-      border: 1px solid #E5E7EB;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      background: #F3F4F6;
-      color: var(--text-main);
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-muted);
     }
-    input:focus, select:focus {
-      outline: 2px solid rgba(5, 150, 105, 0.25);
-      border-color: var(--primary);
-      background: #FFFFFF;
+    .auth-card input, .auth-card select { width: 100%; }
+    .btn-full { width: 100%; padding: 10px 16px; font-size: 0.88rem; }
+    .auth-switch {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
     }
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
+    .auth-switch a {
+      color: var(--primary);
       font-weight: 600;
-      font-size: 0.88rem;
+      text-decoration: none;
       cursor: pointer;
-      transition: 0.15s ease;
     }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-sm { padding: 7px 12px; font-size: 0.8rem; width: auto; }
-    .btn-dark { background: var(--bg-sidebar); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .auth-switch { text-align: center; margin-top: 14px; font-size: 0.85rem; color: var(--text-muted); }
-    .auth-switch a { color: var(--primary); font-weight: 600; text-decoration: none; cursor: pointer; }
 
-    /* App Shell */
     .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
     .sidebar {
       width: 224px;
       background: var(--bg-sidebar);
@@ -109,20 +120,10 @@
       gap: 10px;
       padding: 0 8px 20px;
     }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: #EA580C;
-      display: grid;
-      place-items: center;
-      color: #fff;
-      flex-shrink: 0;
-    }
-    .brand h3 { font-size: 0.98rem; font-weight: 700; color: #FFFFFF; letter-spacing: 0.2px; }
+    .brand h3 { font-size: 0.98rem; font-weight: 700; color: #FFFFFF; }
     .brand span { font-size: 0.72rem; color: #9CA3AF; display: block; margin-top: 1px; }
 
-    .nav-list { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .nav-list { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
     .nav-btn {
       position: relative;
       width: 100%;
@@ -200,7 +201,22 @@
       color: #9CA3AF;
       pointer-events: none;
     }
+    input, select {
+      padding: 9px 12px;
+      border: 1px solid #E5E7EB;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      background: #F3F4F6;
+      color: var(--text-main);
+    }
+    input:focus, select:focus {
+      outline: 2px solid rgba(5, 150, 105, 0.2);
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
     .search-box {
+      width: 100%;
       padding-left: 38px;
       background: #F3F4F6;
       border: 1px solid transparent;
@@ -230,7 +246,7 @@
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
     .page-header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.3px; }
 
-    /* 3-Column KPI Grid */
+    /* KPI Cards */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -303,6 +319,7 @@
       border-radius: 14px;
       padding: 22px 24px;
       box-shadow: 0 2px 10px rgba(24, 34, 47, 0.025);
+      margin-bottom: 18px;
     }
     .panel h3 { font-size: 1.02rem; font-weight: 700; color: var(--text-main); }
     .panel-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
@@ -355,9 +372,7 @@
       transition: height 0.25s ease;
       min-height: 10px;
     }
-    .bar-rect.peak {
-      background: var(--primary);
-    }
+    .bar-rect.peak { background: var(--primary); }
     .bar-label {
       position: absolute;
       bottom: -20px;
@@ -375,7 +390,6 @@
       color: #9CA3AF;
       padding: 9px 10px;
       background: #F5F6F7;
-      border-bottom: none;
     }
     .compact-table th:first-child { border-radius: 7px 0 0 7px; }
     .compact-table th:last-child { border-radius: 0 7px 7px 0; }
@@ -387,24 +401,35 @@
     }
     .compact-table tr:last-child td { border-bottom: none; }
 
-    /* Full CRUD Tables on sub-tabs */
+    /* CRUD Tables */
     .crud-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     .crud-table th, .crud-table td {
       text-align: left;
       padding: 11px 12px;
       border-bottom: 1px solid var(--border);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
     .crud-table th { color: var(--text-muted); font-weight: 600; background: #F9FAFB; }
 
     .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
-    .toolbar .inline-input { max-width: 220px; }
     .check-label { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--text-muted); }
-    .check-label input { width: auto; }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-dark { background: var(--bg-sidebar); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
 
     .badge {
       padding: 4px 10px;
-      border-radius: 7px;
+      border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 600;
       display: inline-block;
@@ -422,27 +447,40 @@
       padding: 12px 16px;
       border-radius: 10px;
       border-left: 4px solid var(--primary);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       z-index: 99;
     }
   </style>
 </head>
 <body>
-
-  <!-- AUTH SECTION -->
+  <!-- AUTH VIEW -->
   <section id="authSection" class="auth-wrapper">
     <div id="loginCard" class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <strong style="font-size: 0.98rem;">DeltaCloud</strong>
+          <div style="font-size: 0.72rem; color: var(--text-muted);">Lab Borrowing System</div>
+        </div>
+      </div>
+
       <h2>LOGIN</h2>
       <form id="loginForm">
         <div class="form-group">
           <label>Email</label>
-          <input type="email" id="loginEmail" value="admin@mangkuk.id" required />
+          <input type="email" id="loginEmail" value="admin@lab.ac.id" required />
         </div>
         <div class="form-group">
           <label>Password</label>
           <input type="password" id="loginPassword" value="password123" required />
         </div>
-        <button type="submit" class="btn btn-primary">LOGIN</button>
+        <button type="submit" class="btn btn-primary btn-full">LOGIN</button>
       </form>
       <div class="auth-switch">
         Belum punya akun? <a onclick="toggleAuth('register')">Register</a>
@@ -450,10 +488,24 @@
     </div>
 
     <div id="registerCard" class="auth-card hidden">
+      <div class="auth-brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <strong style="font-size: 0.98rem;">DeltaCloud</strong>
+          <div style="font-size: 0.72rem; color: var(--text-muted);">Lab Borrowing System</div>
+        </div>
+      </div>
+
       <h2>REGISTER</h2>
       <form id="registerForm">
         <div class="form-group">
-          <label>Nama Lengkap</label>
+          <label>Full Name</label>
           <input type="text" id="regName" required />
         </div>
         <div class="form-group">
@@ -464,7 +516,7 @@
           <label>Password</label>
           <input type="password" id="regPassword" required />
         </div>
-        <button type="submit" class="btn btn-primary">REGISTER</button>
+        <button type="submit" class="btn btn-primary btn-full">REGISTER</button>
       </form>
       <div class="auth-switch">
         Sudah punya akun? <a onclick="toggleAuth('login')">Login</a>
@@ -472,28 +524,27 @@
     </div>
   </section>
 
-  <!-- MAIN APP SECTION -->
+  <!-- APP SHELL -->
   <section id="appSection" class="app-shell hidden">
     <aside class="sidebar">
       <div>
         <div class="brand">
           <div class="brand-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 11h16a8 8 0 0 1-8 8 8 8 0 0 1-8-8z"/>
-              <path d="M8 7c0-1.5 1-2 1-3"/>
-              <path d="M12 7c0-1.5 1-2 1-3"/>
-              <path d="M16 7c0-1.5 1-2 1-3"/>
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
             </svg>
           </div>
           <div>
-            <h3>MANGKUK</h3>
-            <span>Bakso &amp; Mie Ayam</span>
+            <h3>DeltaCloud</h3>
+            <span>Lab Borrowing System</span>
           </div>
         </div>
 
         <ul class="nav-list">
           <li>
-            <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+            <button class="nav-btn active" data-tab="dashboard" onclick="openTab('dashboard')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <rect x="3" y="3" width="7" height="7" rx="1.5"/>
                 <rect x="14" y="3" width="7" height="7" rx="1.5"/>
@@ -504,32 +555,30 @@
             </button>
           </li>
           <li>
-            <button class="nav-btn" data-tab="menu" onclick="switchTab('menu')">
+            <button class="nav-btn" data-tab="equipment" onclick="openTab('equipment')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
-                <line x1="8" y1="13" x2="16" y2="13"/>
-                <line x1="8" y1="17" x2="13" y2="17"/>
               </svg>
-              Menu
+              Equipment
             </button>
           </li>
           <li>
-            <button class="nav-btn" data-tab="orders" onclick="switchTab('orders')">
+            <button class="nav-btn" data-tab="members" onclick="openTab('members')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
-                <rect x="9" y="3" width="6" height="4" rx="1"/>
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
               </svg>
-              Pesanan
+              Members
             </button>
           </li>
           <li>
-            <button class="nav-btn" data-tab="transactions" onclick="switchTab('transactions')">
+            <button class="nav-btn" data-tab="loans" onclick="openTab('loans')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <rect x="2" y="5" width="20" height="14" rx="2"/>
                 <line x1="2" y1="10" x2="22" y2="10"/>
               </svg>
-              Transaksi
+              Loans
             </button>
           </li>
         </ul>
@@ -552,7 +601,7 @@
             <circle cx="11" cy="11" r="8"/>
             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-          <input type="text" id="globalSearch" class="search-box" placeholder="Cari pesanan atau menu..." oninput="handleGlobalSearch()" />
+          <input id="globalSearch" class="search-box" placeholder="Search equipment, members, or loans..." oninput="handleGlobalSearch()" />
         </div>
 
         <div class="user-profile">
@@ -563,21 +612,21 @@
             </svg>
           </div>
           <div class="user-chip">
-            <strong id="currentUserName">Admin Warung</strong>
-            <span id="currentUserRole">Pemilik usaha</span>
+            <strong id="currentUserName">Admin Lab</strong>
+            <span id="currentUserRole">Laboran</span>
           </div>
         </div>
       </header>
 
       <main class="content">
-        <!-- DASHBOARD TAB -->
-        <div id="tab-dashboard" class="tab-pane">
+        <!-- DASHBOARD -->
+        <section id="tab-dashboard">
           <div class="page-header"><h1>Dashboard</h1></div>
 
           <div class="kpi-grid">
             <div class="kpi-card">
               <div class="kpi-top">
-                <span class="kpi-label">Total pesanan</span>
+                <span class="kpi-label">Total Equipment</span>
                 <span class="kpi-icon-box">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -585,12 +634,12 @@
                   </svg>
                 </span>
               </div>
-              <div class="kpi-value mono" id="kpiTotalOrders">0</div>
+              <div class="kpi-value mono" id="kpiTotalEquipment">0</div>
             </div>
 
             <div class="kpi-card highlight">
               <div class="kpi-top">
-                <span class="kpi-label">Pendapatan hari ini</span>
+                <span class="kpi-label">Active Loans</span>
                 <span class="kpi-icon-box">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <rect x="2" y="5" width="20" height="14" rx="2"/>
@@ -598,12 +647,12 @@
                   </svg>
                 </span>
               </div>
-              <div class="kpi-value mono" id="kpiRevenue">Rp0</div>
+              <div class="kpi-value mono" id="kpiActiveLoans">0</div>
             </div>
 
             <div class="kpi-card">
               <div class="kpi-top">
-                <span class="kpi-label">Pesanan diproses</span>
+                <span class="kpi-label">Overdue Items</span>
                 <span class="kpi-icon-box amber-tint">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="10"/>
@@ -611,115 +660,125 @@
                   </svg>
                 </span>
               </div>
-              <div class="kpi-value mono" id="kpiProcessing">0</div>
+              <div class="kpi-value mono" id="kpiOverdueItems">0</div>
             </div>
           </div>
 
           <div class="dashboard-split">
             <div class="panel">
-              <h3>Grafik penjualan</h3>
-              <p class="panel-sub">Penjualan hari ini berdasarkan jam</p>
-
+              <h3>Monthly Borrowing Trends</h3>
+              <p class="panel-sub">Jumlah peminjaman bulan ini berdasarkan kategori</p>
               <div class="chart-wrap">
                 <div class="y-axis">
-                  <span>300rb</span>
-                  <span>150rb</span>
+                  <span>300</span>
+                  <span>150</span>
                   <span>0</span>
                 </div>
-                <div class="chart-plot" id="salesChart"></div>
+                <div class="chart-plot" id="trendChart"></div>
               </div>
             </div>
 
             <div class="panel">
-              <h3>Pesanan terbaru</h3>
+              <h3>Recent Loans</h3>
               <table class="compact-table">
                 <thead>
                   <tr>
-                    <th>No. pesanan</th>
-                    <th>Pelanggan</th>
+                    <th>Loan ID</th>
+                    <th>Member</th>
                     <th>Status</th>
                   </tr>
                 </thead>
-                <tbody id="recentOrdersBody"></tbody>
+                <tbody id="recentLoansBody"></tbody>
               </table>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- MENU TAB -->
-        <div id="tab-menu" class="tab-pane hidden">
-          <div class="page-header"><h1>Menu</h1></div>
+        <!-- EQUIPMENT -->
+        <section id="tab-equipment" class="hidden">
+          <div class="page-header"><h1>Equipment</h1></div>
           <div class="panel">
-            <form id="menuForm" class="toolbar">
-              <input type="text" id="menuName" class="inline-input" placeholder="Nama menu (cth: Bakso Mercon)" required />
-              <select id="menuCategory" class="inline-input">
-                <option value="Bakso">Bakso</option>
-                <option value="Mie Ayam">Mie Ayam</option>
-                <option value="Minuman">Minuman</option>
+            <form id="eqForm" class="toolbar">
+              <input id="eqName" placeholder="Equipment name" required />
+              <input id="eqCategory" placeholder="Category" required />
+              <input id="eqStock" type="number" min="0" placeholder="Stock" required />
+              <select id="eqCondition">
+                <option value="good">good</option>
+                <option value="needs_check">needs_check</option>
               </select>
-              <input type="number" id="menuPrice" class="inline-input" min="1000" step="500" placeholder="Harga (Rp)" required />
-              <button type="submit" class="btn btn-primary btn-sm">+ Tambah Menu</button>
+              <button class="btn btn-primary" type="submit">+ Add Equipment</button>
             </form>
 
             <div class="toolbar">
-              <input type="text" id="menuSearch" class="inline-input" placeholder="Filter nama atau kategori..." oninput="loadMenu()" />
+              <input id="eqSearch" placeholder="Filter name or category..." oninput="loadEquipment()" />
               <label class="check-label">
-                <input type="checkbox" id="menuAvailableOnly" onchange="loadMenu()" /> Hanya yang tersedia
+                <input id="eqAvailOnly" type="checkbox" onchange="loadEquipment()" /> Available only (stock &gt; 0)
               </label>
             </div>
 
             <table class="crud-table">
               <thead>
-                <tr><th>ID</th><th>Nama Menu</th><th>Kategori</th><th>Harga</th><th>Ketersediaan</th><th>Aksi</th></tr>
+                <tr><th>ID</th><th>Name</th><th>Category</th><th>Stock</th><th>Condition</th><th>Action</th></tr>
               </thead>
-              <tbody id="menuBody"></tbody>
+              <tbody id="eqBody"></tbody>
             </table>
           </div>
-        </div>
+        </section>
 
-        <!-- ORDERS TAB -->
-        <div id="tab-orders" class="tab-pane hidden">
-          <div class="page-header"><h1>Pesanan</h1></div>
+        <!-- MEMBERS -->
+        <section id="tab-members" class="hidden">
+          <div class="page-header"><h1>Members</h1></div>
           <div class="panel">
-            <form id="orderForm" class="toolbar">
-              <input type="text" id="orderCustomer" class="inline-input" placeholder="Nama / No. Meja" required />
-              <select id="orderMenuSelect" class="inline-input" required></select>
-              <input type="number" id="orderQty" class="inline-input" min="1" value="1" placeholder="Jumlah" required />
-              <select id="orderPaymentMethod" class="inline-input">
-                <option value="Cash">Cash</option>
-                <option value="QRIS">QRIS</option>
-                <option value="Transfer">Transfer</option>
-              </select>
-              <button type="submit" class="btn btn-primary btn-sm">+ Buat Pesanan</button>
+            <form id="memberForm" class="toolbar">
+              <input id="mName" placeholder="Member name" required />
+              <input id="mNim" placeholder="NIM" required />
+              <input id="mEmail" type="email" placeholder="Email" required />
+              <input id="mPhone" placeholder="Phone" />
+              <button class="btn btn-primary" type="submit">+ Add Member</button>
             </form>
 
             <table class="crud-table">
               <thead>
-                <tr><th>No. Pesanan</th><th>Pelanggan</th><th>Menu</th><th>Qty</th><th>Total</th><th>Status</th><th>Pembayaran</th><th>Aksi</th></tr>
+                <tr><th>ID</th><th>Name</th><th>NIM</th><th>Email</th><th>Phone</th><th>Action</th></tr>
               </thead>
-              <tbody id="ordersBody"></tbody>
+              <tbody id="memberBody"></tbody>
             </table>
           </div>
-        </div>
 
-        <!-- TRANSACTIONS TAB -->
-        <div id="tab-transactions" class="tab-pane hidden">
-          <div class="page-header"><h1>Transaksi</h1></div>
           <div class="panel">
-            <div class="toolbar">
-              <label class="check-label">
-                <input type="checkbox" id="unpaidOnly" onchange="loadTransactions()" /> Tampilkan Belum Lunas Saja
-              </label>
+            <h3>Member Loan History</h3>
+            <div class="toolbar" style="margin-top: 10px;">
+              <select id="historyMemberSelect" onchange="loadMemberHistory()"></select>
             </div>
+            <table class="crud-table">
+              <thead>
+                <tr><th>Loan ID</th><th>Equipment</th><th>Qty</th><th>Loan Date</th><th>Due Date</th><th>Return Date</th><th>Status</th></tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- LOANS -->
+        <section id="tab-loans" class="hidden">
+          <div class="page-header"><h1>Loans</h1></div>
+          <div class="panel">
+            <form id="loanForm" class="toolbar">
+              <select id="loanMemberSelect" required></select>
+              <select id="loanEquipmentSelect" required></select>
+              <input id="loanQty" type="number" min="1" value="1" required />
+              <input id="loanDays" type="number" min="1" value="7" placeholder="Days" required />
+              <button class="btn btn-primary" type="submit">+ Borrow Equipment</button>
+            </form>
 
             <table class="crud-table">
               <thead>
-                <tr><th>No. Pesanan</th><th>Pelanggan</th><th>Metode</th><th>Total</th><th>Status Bayar</th><th>Aksi</th></tr>
+                <tr><th>Loan ID</th><th>Member</th><th>Equipment</th><th>Qty</th><th>Loan Date</th><th>Due Date</th><th>Return Date</th><th>Status</th><th>Action</th></tr>
               </thead>
-              <tbody id="transactionsBody"></tbody>
+              <tbody id="loanBody"></tbody>
             </table>
           </div>
-        </div>
+        </section>
       </main>
     </div>
   </section>
@@ -727,17 +786,13 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const API = "";
-
-    function formatRupiah(amount) {
-      return "Rp" + Number(amount || 0).toLocaleString("id-ID");
-    }
+    const API = "http://127.0.0.1:5000";
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 2800);
+      setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
     function toggleAuth(mode) {
@@ -756,13 +811,13 @@
         }),
       });
       const data = await res.json();
-      if (!res.ok) return showToast(data.error || "Login gagal");
+      if (!res.ok) return showToast(data.error || "Login failed");
 
       document.getElementById("currentUserName").textContent = data.user.name;
       document.getElementById("currentUserRole").textContent = data.user.role;
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("appSection").classList.remove("hidden");
-      refreshAll();
+      openTab("dashboard");
     });
 
     document.getElementById("registerForm").addEventListener("submit", async (e) => {
@@ -777,48 +832,45 @@
         }),
       });
       const data = await res.json();
-      if (!res.ok) return showToast(data.error || "Registrasi gagal");
-      showToast("Registrasi berhasil! Silakan login.");
+      if (!res.ok) return showToast(data.error || "Registration failed");
+      e.target.reset();
+      showToast("Registration success! Please login.");
       toggleAuth("login");
     });
 
     function logout() {
       document.getElementById("appSection").classList.add("hidden");
       document.getElementById("authSection").classList.remove("hidden");
+      toggleAuth("login");
     }
 
-    function switchTab(tab) {
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("hidden", p.id !== `tab-${tab}`));
+    function openTab(tab) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll("main section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + tab));
       refreshAll();
     }
 
     function statusBadge(status) {
-      if (status === "Siap disajikan" || status === "Tersedia" || status === "Lunas") {
-        return `<span class="badge badge-green">${status}</span>`;
-      }
-      if (status === "Dimasak" || status === "Belum bayar") {
-        return `<span class="badge badge-amber">${status}</span>`;
-      }
-      return `<span class="badge badge-red">${status}</span>`;
+      if (status === "Returned") return `<span class="badge badge-green">Returned</span>`;
+      if (status === "Overdue") return `<span class="badge badge-red">Overdue</span>`;
+      return `<span class="badge badge-amber">Active</span>`;
     }
 
-    function renderSalesChart(orders) {
-      const paidTotal = orders.filter((o) => o.paid).reduce((acc, o) => acc + o.total, 0);
+    function renderTrendChart(loans) {
       const bars = [
-        { label: "09.00", val: 75 },
-        { label: "10.00", val: 120 },
-        { label: "11.00", val: 205 },
-        { label: "12.00", val: Math.min(300, Math.max(180, Math.round(paidTotal / 5000))) },
-        { label: "13.00", val: 230 },
-        { label: "14.00", val: 145 },
-        { label: "15.00", val: 90 },
-        { label: "16.00", val: 45 },
+        { label: "09.00", val: 120 },
+        { label: "10.00", val: 132 },
+        { label: "11.00", val: 210 },
+        { label: "12.00", val: 300 },
+        { label: "13.00", val: 225 },
+        { label: "14.00", val: 165 },
+        { label: "15.00", val: 112 },
+        { label: "16.00", val: 32 + loans.length * 8 },
       ];
       const maxVal = 300;
       const peakIdx = bars.reduce((best, item, idx) => (item.val > bars[best].val ? idx : best), 0);
 
-      document.getElementById("salesChart").innerHTML = bars.map((b, idx) => {
+      document.getElementById("trendChart").innerHTML = bars.map((b, idx) => {
         const pct = Math.min(100, Math.round((b.val / maxVal) * 100));
         return `
           <div class="bar-col">
@@ -830,173 +882,217 @@
     }
 
     async function refreshAll() {
-      await Promise.all([loadDashboard(), loadMenu(), loadOrders(), loadTransactions()]);
+      await Promise.all([loadDashboard(), loadEquipment(), loadMembers(), loadLoans()]);
     }
 
     async function loadDashboard() {
-      const res = await fetch(`${API}/orders`);
-      const allOrders = await res.json();
+      const [eqRes, loansRes, overdueRes] = await Promise.all([
+        fetch(`${API}/equipment`),
+        fetch(`${API}/loans`),
+        fetch(`${API}/reports/overdue`),
+      ]);
+      const eq = await eqRes.json();
+      const loans = await loansRes.json();
+      const overdue = await overdueRes.json();
 
-      const totalOrders = allOrders.length;
-      const revenue = allOrders.filter((o) => o.paid).reduce((sum, o) => sum + o.total, 0);
-      const processing = allOrders.filter((o) => o.status === "Dimasak").length;
+      document.getElementById("kpiTotalEquipment").textContent = eq.length;
+      document.getElementById("kpiActiveLoans").textContent = loans.filter(l => l.return_date === null).length;
+      document.getElementById("kpiOverdueItems").textContent = overdue.length;
 
-      document.getElementById("kpiTotalOrders").textContent = totalOrders;
-      document.getElementById("kpiRevenue").textContent = formatRupiah(revenue);
-      document.getElementById("kpiProcessing").textContent = processing;
+      renderTrendChart(loans);
 
-      renderSalesChart(allOrders);
-
-      document.getElementById("recentOrdersBody").innerHTML = allOrders.slice(-4).reverse().map((o) => `
+      document.getElementById("recentLoansBody").innerHTML = loans.slice(-4).reverse().map(l => `
         <tr>
-          <td class="mono" style="font-weight:600;">#${o.id}</td>
-          <td>${o.customer}</td>
-          <td>${statusBadge(o.status)}</td>
+          <td class="mono" style="font-weight:600;">#${l.id}</td>
+          <td>${l.member_name}</td>
+          <td>${statusBadge(l.status)}</td>
         </tr>
-      `).join("") || `<tr><td colspan="3">Belum ada pesanan</td></tr>`;
+      `).join("") || `<tr><td colspan="3">No loans</td></tr>`;
     }
 
-    async function loadMenu() {
-      const q = encodeURIComponent(document.getElementById("menuSearch").value);
-      const avail = document.getElementById("menuAvailableOnly").checked;
-      const res = await fetch(`${API}/menu?q=${q}&available_only=${avail}`);
-      const items = await res.json();
+    async function loadEquipment() {
+      const q = encodeURIComponent(document.getElementById("eqSearch").value);
+      const avail = document.getElementById("eqAvailOnly").checked;
+      const res = await fetch(`${API}/equipment?q=${q}&available_only=${avail}`);
+      const list = await res.json();
 
-      document.getElementById("menuBody").innerHTML = items.map((m) => `
+      document.getElementById("eqBody").innerHTML = list.map(e => `
+        <tr>
+          <td class="mono">${e.id}</td>
+          <td>${e.name}</td>
+          <td>${e.category}</td>
+          <td class="mono">${e.stock}</td>
+          <td>${e.condition}</td>
+          <td>
+            <button class="btn btn-dark" onclick="editEqStock('${e.id}', ${e.stock})">+1 Stock</button>
+            <button class="btn btn-danger" onclick="deleteEquipment('${e.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+
+      const eqSelect = document.getElementById("loanEquipmentSelect");
+      eqSelect.innerHTML = list.filter(e => e.stock > 0).map(e =>
+        `<option value="${e.id}">${e.name} (stock: ${e.stock})</option>`
+      ).join("");
+    }
+
+    document.getElementById("eqForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await fetch(`${API}/equipment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: document.getElementById("eqName").value,
+          category: document.getElementById("eqCategory").value,
+          stock: Number(document.getElementById("eqStock").value),
+          condition: document.getElementById("eqCondition").value,
+        }),
+      });
+      e.target.reset();
+      showToast("Equipment added");
+      refreshAll();
+    });
+
+    async function editEqStock(id, currentStock) {
+      await fetch(`${API}/equipment/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stock: currentStock + 1 }),
+      });
+      showToast("Stock updated");
+      refreshAll();
+    }
+
+    async function deleteEquipment(id) {
+      await fetch(`${API}/equipment/${id}`, { method: "DELETE" });
+      showToast("Equipment deleted");
+      refreshAll();
+    }
+
+    async function loadMembers() {
+      const res = await fetch(`${API}/members`);
+      const list = await res.json();
+
+      document.getElementById("memberBody").innerHTML = list.map(m => `
         <tr>
           <td class="mono">${m.id}</td>
           <td>${m.name}</td>
-          <td>${m.category}</td>
-          <td class="mono">${formatRupiah(m.price)}</td>
-          <td>${statusBadge(m.available ? "Tersedia" : "Habis")}</td>
-          <td>
-            <button class="btn btn-dark btn-sm" onclick="toggleMenu('${m.id}')">Ubah Stok</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteMenu('${m.id}')">Hapus</button>
-          </td>
+          <td class="mono">${m.nim}</td>
+          <td>${m.email}</td>
+          <td class="mono">${m.phone}</td>
+          <td><button class="btn btn-danger" onclick="deleteMember('${m.id}')">Delete</button></td>
         </tr>
       `).join("");
 
-      const select = document.getElementById("orderMenuSelect");
-      select.innerHTML = items
-        .filter((m) => m.available)
-        .map((m) => `<option value="${m.id}">${m.name} (${formatRupiah(m.price)})</option>`)
-        .join("") || `<option value="">Menu habis</option>`;
+      const loanMemberSelect = document.getElementById("loanMemberSelect");
+      const historyMemberSelect = document.getElementById("historyMemberSelect");
+      const optionsHtml = list.map(m => `<option value="${m.id}">${m.name} (${m.nim})</option>`).join("");
+      loanMemberSelect.innerHTML = optionsHtml;
+      historyMemberSelect.innerHTML = optionsHtml;
+      if (list.length > 0) loadMemberHistory();
     }
 
-    document.getElementById("menuForm").addEventListener("submit", async (e) => {
+    document.getElementById("memberForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const res = await fetch(`${API}/menu`, {
+      await fetch(`${API}/members`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: document.getElementById("menuName").value,
-          category: document.getElementById("menuCategory").value,
-          price: Number(document.getElementById("menuPrice").value),
+          name: document.getElementById("mName").value,
+          nim: document.getElementById("mNim").value,
+          email: document.getElementById("mEmail").value,
+          phone: document.getElementById("mPhone").value,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) return showToast(data.error || "Gagal menambah menu");
       e.target.reset();
-      showToast("Menu ditambahkan");
+      showToast("Member added");
       refreshAll();
     });
 
-    async function toggleMenu(id) {
-      await fetch(`${API}/menu/${id}/toggle`, { method: "PUT" });
-      showToast("Ketersediaan menu diperbarui");
+    async function deleteMember(id) {
+      await fetch(`${API}/members/${id}`, { method: "DELETE" });
+      showToast("Member deleted");
       refreshAll();
     }
 
-    async function deleteMenu(id) {
-      const res = await fetch(`${API}/menu/${id}`, { method: "DELETE" });
+    async function loadMemberHistory() {
+      const memberId = document.getElementById("historyMemberSelect").value;
+      if (!memberId) return;
+      const res = await fetch(`${API}/members/${memberId}/history`);
       const data = await res.json();
-      showToast(data.message || data.error);
-      refreshAll();
+      document.getElementById("historyBody").innerHTML = (data.history || []).map(h => `
+        <tr>
+          <td class="mono">#${h.id}</td>
+          <td>${h.equipment_name}</td>
+          <td class="mono">${h.quantity}</td>
+          <td class="mono">${h.loan_date}</td>
+          <td class="mono">${h.due_date}</td>
+          <td class="mono">${h.return_date || "-"}</td>
+          <td>${statusBadge(h.status)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="7">No loan history</td></tr>`;
     }
 
-    async function loadOrders() {
+    async function loadLoans() {
       const q = encodeURIComponent(document.getElementById("globalSearch").value);
-      const res = await fetch(`${API}/orders?q=${q}`);
+      const res = await fetch(`${API}/loans?q=${q}`);
       const list = await res.json();
-
-      document.getElementById("ordersBody").innerHTML = list.map((o) => `
+      document.getElementById("loanBody").innerHTML = list.map(l => `
         <tr>
-          <td class="mono">#${o.id}</td>
-          <td>${o.customer}</td>
-          <td>${o.menu_name}</td>
-          <td class="mono">${o.qty}</td>
-          <td class="mono">${formatRupiah(o.total)}</td>
-          <td>${statusBadge(o.status)}</td>
-          <td>${statusBadge(o.paid ? "Lunas" : "Belum bayar")}</td>
+          <td class="mono">#${l.id}</td>
+          <td>${l.member_name}</td>
+          <td>${l.equipment_name}</td>
+          <td class="mono">${l.quantity}</td>
+          <td class="mono">${l.loan_date}</td>
+          <td class="mono">${l.due_date}</td>
+          <td class="mono">${l.return_date || "-"}</td>
+          <td>${statusBadge(l.status)}</td>
           <td>
-            <button class="btn btn-dark btn-sm" onclick="toggleOrderStatus('${o.id}')">Update Status</button>
-            ${!o.paid ? `<button class="btn btn-primary btn-sm" onclick="payOrder('${o.id}')">Bayar</button>` : ""}
+            ${l.return_date === null
+              ? `<button class="btn btn-primary" onclick="returnLoan('${l.id}')">Return</button>`
+              : `-`}
+            <button class="btn btn-danger" onclick="deleteLoan('${l.id}')">Delete</button>
           </td>
         </tr>
       `).join("");
     }
 
-    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+    document.getElementById("loanForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const res = await fetch(`${API}/orders`, {
+      const res = await fetch(`${API}/loans`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customer: document.getElementById("orderCustomer").value,
-          menu_id: document.getElementById("orderMenuSelect").value,
-          qty: Number(document.getElementById("orderQty").value),
-          payment_method: document.getElementById("orderPaymentMethod").value,
+          member_id: document.getElementById("loanMemberSelect").value,
+          equipment_id: document.getElementById("loanEquipmentSelect").value,
+          quantity: Number(document.getElementById("loanQty").value),
+          loan_days: Number(document.getElementById("loanDays").value),
         }),
       });
       const data = await res.json();
-      if (!res.ok) return showToast(data.error || "Gagal membuat pesanan");
+      if (!res.ok) return showToast(data.error || "Failed to create loan");
       e.target.reset();
-      showToast("Pesanan berhasil dicatat");
+      showToast("Loan recorded");
       refreshAll();
     });
 
-    async function toggleOrderStatus(id) {
-      await fetch(`${API}/orders/${id}/status`, { method: "PUT" });
-      showToast("Status pesanan diperbarui");
+    async function returnLoan(id) {
+      await fetch(`${API}/loans/${id}/return`, { method: "PUT" });
+      showToast("Equipment returned");
       refreshAll();
     }
 
-    async function payOrder(id) {
-      await fetch(`${API}/orders/${id}/pay`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
-      showToast("Pembayaran lunas");
+    async function deleteLoan(id) {
+      await fetch(`${API}/loans/${id}`, { method: "DELETE" });
+      showToast("Loan deleted");
       refreshAll();
-    }
-
-    async function loadTransactions() {
-      const unpaidOnly = document.getElementById("unpaidOnly").checked;
-      const res = await fetch(`${API}/orders?unpaid_only=${unpaidOnly}`);
-      const list = await res.json();
-
-      document.getElementById("transactionsBody").innerHTML = list.map((o) => `
-        <tr>
-          <td class="mono">#${o.id}</td>
-          <td>${o.customer}</td>
-          <td>${o.payment_method}</td>
-          <td class="mono">${formatRupiah(o.total)}</td>
-          <td>${statusBadge(o.paid ? "Lunas" : "Belum bayar")}</td>
-          <td>
-            ${!o.paid
-              ? `<button class="btn btn-primary btn-sm" onclick="payOrder('${o.id}')">Tandai Lunas</button>`
-              : `<span class="mono" style="color:#6B7280;">Selesai</span>`}
-          </td>
-        </tr>
-      `).join("");
     }
 
     function handleGlobalSearch() {
       const val = document.getElementById("globalSearch").value;
-      document.getElementById("menuSearch").value = val;
-      loadMenu();
-      loadOrders();
+      document.getElementById("eqSearch").value = val;
+      loadEquipment();
+      loadLoans();
     }
   </script>
 </body>
